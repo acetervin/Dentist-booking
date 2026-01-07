@@ -1,0 +1,161 @@
+#  Integrated Dentist Booking & Reminder System (n8n)
+
+## 📌 Overview
+This project is a **professional, automation-driven dentist appointment management system** built using **n8n**. It combines **real-time booking**, **conflict prevention**, and **automated reminders** into a **single logical workflow architecture**, while remaining simple enough for a single clinic or small practice.
+
+The system is designed as an **MVP / production-ready clinic automation**, not a SaaS platform.
+
+---
+
+##  Key Objectives
+- Prevent double bookings
+- Automate appointment confirmations
+- Send timely patient reminders
+- Provide dentist daily agendas
+- Reduce administrative workload
+- Reduce no-shows
+
+---
+
+##  Technology Stack
+- **n8n** – Workflow automation engine
+- **Website Booking Form** – Appointment requests
+- **Google Calendar** – Live availability & scheduling authority
+- **Google Sheets** – Booking records & reporting
+- **Gmail / SMTP** – Confirmation, reminder & agenda emails
+- **Optional (Future)** – SMS / WhatsApp Business
+
+---
+
+##  Combined Workflow Architecture
+
+Although implemented as two separate n8n workflows (best practice), the system functions as **one combined booking lifecycle**:
+
+1. **Booking & Confirmation (Event-Driven)**
+2. **Reminder & Agenda Delivery (Time-Driven)**
+
+Google Calendar is the **source of truth for availability**, while Google Sheets is the **source of truth for records and reminders**.
+
+---
+
+##  Booking & Confirmation Flow (Immediate)
+
+### 🔹 Trigger
+- Patient submits appointment request via website form
+
+### 🔹 Workflow Steps
+
+1. **Input Normalization**
+   - Date and time are converted to ISO 8601 format
+   - Appointment end time is calculated based on service type
+
+2. **Availability Check**
+   - Google Calendar is queried for overlapping events
+
+3. **Decision Logic**
+   - **If slot is unavailable**:
+     - Patient receives an email explaining the conflict
+     - A reschedule option is provided
+     - Workflow ends
+   - **If slot is available**:
+     - Booking proceeds
+
+4. **Calendar Event Creation**
+   - Appointment is created in Google Calendar
+   - Dentist calendar remains authoritative
+
+5. **Booking Record Storage**
+   - Appointment details stored in Google Sheets
+   - Status set to `Scheduled`
+
+6. **Patient Confirmation**
+   - Confirmation email sent to patient
+   - Includes date, time, clinic location, and next steps
+
+###  Outcome
+- Zero double bookings
+- Immediate patient feedback
+- Accurate dentist calendar
+
+---
+
+##  Reminder & Dentist Agenda Flow (Scheduled)
+
+### 🔹 Trigger
+- Daily scheduled run (e.g. 08:00 AM clinic time)
+
+### 🔹 Workflow Steps
+
+1. **Upcoming Appointment Lookup**
+   - Google Sheets queried for appointments scheduled for the next day
+   - Only `Scheduled` appointments are processed
+
+2. **Patient Reminder Emails**
+   - Reminder email sent to each patient
+   - Includes appointment time, location, and preparation instructions
+
+3. **Dentist Daily Agenda**
+   - A summary of next-day appointments is compiled
+   - Agenda email sent to dentist
+
+###  Outcome
+- Fewer no-shows
+- Better preparation
+- No manual reminder calls
+
+---
+
+##  Booking Data Structure (Google Sheets)
+
+| Field | Description |
+|------|------------|
+| Booking ID | Unique identifier |
+| Patient Name | Full name |
+| Email | Patient email |
+| Phone | Patient phone |
+| Service Type | Cleaning, Filling, etc |
+| Appointment Date | Date |
+| Start Time | Start time |
+| End Time | Calculated end time |
+| Status | Scheduled / Completed / Cancelled / No-Show |
+| Notes | Optional |
+
+---
+
+##  Security & Permissions
+- Gmail access limited to **send-only**
+- Google Calendar access limited to **view & edit events**
+- Principle of least privilege applied
+
+---
+
+##  Scope Clarification (What This Is Not)
+-  Not a multi-tenant SaaS
+-  Not an insurance processing system
+-  Not a billing or accounting platform
+
+This keeps the system **stable, secure, and maintainable**.
+
+---
+
+##  Extensibility (Future Enhancements)
+The architecture supports future upgrades without redesign:
+- SMS or WhatsApp Business reminders
+- Payment or deposit handling
+- Cancellation & rescheduling links
+- Multi-dentist support
+- Admin dashboard
+
+---
+
+##  Summary
+This combined workflow replaces:
+- Manual booking calls
+- Spreadsheet tracking
+- Reminder phone calls
+
+With a **reliable, automated, professional clinic system** powered by n8n.
+
+---
+
+ **Clean scheduling. Zero conflicts. Automated care.**
